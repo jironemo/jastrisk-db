@@ -55,24 +55,11 @@ func handleConn(conn net.Conn, tables map[string]*storage.Table) {
 			logOp(fmt.Sprintf("Parse error: %v", err))
 			continue
 		}
-		var opFunc func(interface{}) bool
-		var val int32
-		fmt.Sscanf(q.Value, "%d", &val)
-		switch q.Operator {
-		case ">":
-			opFunc = func(v interface{}) bool { return v.(int32) > val }
-		case "<":
-			opFunc = func(v interface{}) bool { return v.(int32) < val }
-		case ">=":
-			opFunc = func(v interface{}) bool { return v.(int32) >= val }
-		case "<=":
-			opFunc = func(v interface{}) bool { return v.(int32) <= val }
-		case "==":
-			opFunc = func(v interface{}) bool { return v.(int32) == val }
-		default:
-			fmt.Fprintln(conn, "Unsupported operator")
+		opFunc, err := parser.GetOperatorFunc(q.Operator, q.Value)
+		if err != nil {
+			fmt.Fprintln(conn, err)
 			fmt.Fprintln(conn, "END")
-			logOp("Unsupported operator: " + q.Operator)
+			logOp("Operator error: " + err.Error())
 			continue
 		}
 		table, ok := tables[q.Table]
