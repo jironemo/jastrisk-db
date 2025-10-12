@@ -1,3 +1,5 @@
-module code-based-go-dbms
+module jastrisk-dbms
 
 go 1.21
+
+require github.com/google/btree v1.1.3
